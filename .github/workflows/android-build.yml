@@ -1,0 +1,50 @@
+name: Android APK Build
+
+on:
+  push:
+    branches:
+      - dev
+      - prod
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout code
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      # 2. Setup Node
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      # 3. Install dependencies
+      - name: Install Dependencies
+        run: npm install
+
+      # 4. Setup Java (Required for Android build)
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # 5. Give permission to gradlew
+      - name: Grant Permission
+        run: chmod +x android/gradlew
+
+      # 6. Build APK
+      - name: Build APK
+        run: |
+          cd android
+          ./gradlew assembleRelease
+
+      # 7. Upload APK
+      - name: Upload APK
+        uses: actions/upload-artifact@v3
+        with:
+          name: chat-app-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
