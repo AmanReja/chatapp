@@ -4,10 +4,8 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import GetStartedScreen from "../Screens/Auth/GetStartedScreen";
 import ChatBubble from "../Components/ChatBubble";
 import ChatWindow from "../Components/ChatWindow";
+import UserList from "../Screens/User/UserList"
 
-// 👇 Add these later
-// import MainTabs from "./MainTabs";
-// import ChatScreen from "../Screens/Chat/ChatScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -24,6 +22,7 @@ const AppNavigator = () => {
       <Stack.Screen name="GetStarted" component={GetStartedScreen} />
       <Stack.Screen name="ChatBubble" component={ChatBubble} />
       <Stack.Screen name="ChatWindow" component={ChatWindow} />
+      <Stack.Screen name="UserList" component={UserList} />
       {/* <Stack.Screen name="Signup" component={SignupScreen} /> */}
 
       {/* Main App (after login) */}

@@ -25,6 +25,8 @@ import {
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 
+import { useSettings } from "../Contexts/Settings";
+
 // ─── Palette ────────────────────────────────────────────────────────────────
 const C = {
   green: "#22C55E",
@@ -142,6 +144,8 @@ const LoginButton = ({ onPress, disabled, loading }) => {
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 const LoginSheet = ({ isloginpopopen, setIsloginpopopen,issignuppopopen, setIssignuppopopen, navigation }) => {
+  const { settings,setSettings } = useSettings();
+  const theme = settings.isDarkMode ? "dark" : "light";
   const dispatch = useDispatch();
   const bottomSheetRef = useRef(null);
   const scrollViewRef = useRef(null);
@@ -172,7 +176,7 @@ const LoginSheet = ({ isloginpopopen, setIsloginpopopen,issignuppopopen, setIssi
     Keyboard.dismiss();
     setTimeout(() => {
       setLoad(false);
-      navigation.replace("ChatWindow");
+      navigation.replace("UserList");
     }, 1500);
   };
 

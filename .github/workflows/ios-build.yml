@@ -1,0 +1,42 @@
+name: iOS Build
+
+on:
+  push:
+    branches:
+      - dev
+      - prod
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+
+    steps:
+      # 1. Checkout code
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      # 2. Setup Node
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      # 3. Install dependencies
+      - name: Install Dependencies
+        run: npm install
+
+      # 4. Install CocoaPods
+      - name: Install Pods
+        run: |
+          cd ios
+          pod install
+
+      # 5. Build iOS App
+      - name: Build iOS
+        run: |
+          xcodebuild \
+          -workspace ios/YourProjectName.xcworkspace \
+          -scheme YourProjectName \
+          -configuration Debug \
+          -sdk iphonesimulator \
+          -derivedDataPath ios/build
