@@ -2,7 +2,8 @@ import React, { createContext, useContext, useState,useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { addinvoice } from "../redux/action";
 import { Company } from "./Company";
-import {  useNavigate } from "react-router-dom";
+import { useNavigation } from "@react-navigation/native";
+
 
 const CreateInvoiceFormContext = createContext(null);
 
@@ -10,7 +11,8 @@ export const CreateInvoiceFormProvider = ({ children }) => {
   const {company} = useContext(Company)
 
   const dispatch = useDispatch()
-  const navigate = useNavigate()
+  // const navigation =useNavigation()
+
 
  
 
@@ -133,7 +135,7 @@ export const CreateInvoiceFormProvider = ({ children }) => {
   
   const postinvoice = async()=>{
     try {
-      dispatch(addinvoice(form,company.companyName,navigate))
+      dispatch(addinvoice(form,company.companyName))
 
     } catch (error) {
     

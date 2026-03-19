@@ -39,6 +39,7 @@
 	<true/>
 	<key>UIAppFonts</key>
 	<array>
+	<string>Ionicons.ttf</string>
 		<string>Inter_28pt-LightItalic.ttf</string>
 		<string>Inter_18pt-ExtraBoldItalic.ttf</string>
 		<string>Roboto-Medium.ttf</string>

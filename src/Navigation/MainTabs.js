@@ -10,7 +10,8 @@ import PartiesScreen from "../Screens/PartiesScreen";
 import MoreScreen from "../Screens/MoreScreen";
 import {Text,View,StyleSheet} from "react-native"
 import tw from "twrnc";
-import Logo from "../assets/icons/logo.svg"
+import Logo from "../assets/icons/logo.svg";
+import Track from "../assets/icons/track.svg"
 
 const Tab = createBottomTabNavigator();
 
@@ -48,13 +49,14 @@ const MainTabs = () => {
     barStyle:"light-content",
 
     headerTitle: () => (
-      <View style={tw`flex  flex-row w-[100%] h-[60px] items-center bg-transparent  justify-between p-2`}>
+      <View style={tw`flex  flex-row w-[100%] h-[48px] items-center bg-trnasparent  justify-between p-2`}>
         {/* <View style={tw`bg-violet-400 h-6 rounded-full p-4  `}>
 
        
         </View> */}
-        <Logo  heigth={20} 
-        width ={50}
+        <Track style={tw`mb-[10px]`} width={40}
+        height={40}
+        
         />
 
        

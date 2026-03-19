@@ -7,119 +7,161 @@ import {
   Image,
   Dimensions,
   StatusBar,
- 
+  Pressable
 } from "react-native";
-import {getToken} from "../utils/authStorage";
+import { useNavigation } from "@react-navigation/native";
 
+import Svg, { Defs, LinearGradient, Stop, Rect } from "react-native-svg";
 
-
-import LinearGradient from "react-native-linear-gradient";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import tw from "twrnc";
-import LoginSheet from "../Components/LoginSheet";
-import OtpSheet from "../Components/OtpSheet"
 
+import LoginSheet from "../Components/LoginSheet";
+import OtpSheet from "../Components/OtpSheet";
 
 const { width, height } = Dimensions.get("window");
 
-const GetStartedScreen = ({ navigation }) => {
+const GetStartedScreen = ( {navigation}) => {
 
-  
-
+  // const navigation = useNavigation()
   const [isloginpopopen, setIsloginpopopen] = useState(false);
   const [isotppopopen, setIsotppopopen] = useState(false);
   const [mobnum, setMobnum] = useState("");
 
   return (
-    <LinearGradient  colors={["#d7dde9", "#c0d1f3"]} style={{ flex: 1, backgroundColor: "#d7dde9" }}>
-      <StatusBar barStyle="dark-content" backgroundColor="#d7dde9" />
-      <LinearGradient
-        colors={["#d7dde9", "#c0d1f3"]}
-        style={styles.container}
-      >
-        <LinearGradient colors={["#d7dde9", "#c0d1f3"]} style={[styles.card]}>
-          <Text style={{color:"#233F78",fontSize:26,fontFamily:"Poppins-SemiBold",fontWeight:600}}>
-            Ledger Book
-          </Text>
+    <SafeAreaProvider>
+      <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+        <StatusBar barStyle="dark-content" backgroundColor="#d7dde9" />
 
-          <Text style={styles.title}>
-            Seamlessly manage{"\n"}your Invoices
-          </Text>
+        <View style={{ flex: 1 }}>
 
-          <Text style={styles.subtitle}>
-            Discover the revolutionary semi automated
-            Invoice management experience.
-          </Text>
+          {/* Background Gradient */}
+          <Svg
+            height="100%"
+            width="100%"
+            style={{ position: "absolute" }}
+          >
+            <Defs>
+              <LinearGradient id="bgGradient" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0%" stopColor="#d7dde9" stopOpacity="1" />
+                <Stop offset="100%" stopColor="#c0d1f3" stopOpacity="1" />
+              </LinearGradient>
+            </Defs>
 
-          <LinearGradient style={styles.button} colors={["#5278C7", "#233F78"]}>
-            <TouchableOpacity
-              style={{width:"100%"}}
-              onPress={() =>
-                
-                
-                // setIsloginpopopen(true)
+            <Rect
+              width="100%"
+              height="100%"
+              fill="url(#bgGradient)"
+            />
+          </Svg>
 
-                navigation.replace("Main")
+          <View style={styles.container}>
+            <View style={styles.card}>
+              
+              <Text style={styles.logo}>Ledger Book</Text>
 
+              <Text style={styles.title}>
+                Seamlessly manage{"\n"}your Invoices
+              </Text>
 
+              <Text style={styles.subtitle}>
+                Discover the revolutionary semi automated
+                Invoice management experience.
+              </Text>
 
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => {navigation.replace("Main")
+                }}
+                style={{ width: "70%" }}
+              >
+                <Svg height="50" width="100%">
+                  <Defs>
+                    <LinearGradient id="btnGrad" x1="0" y1="0" x2="1" y2="0">
+                      <Stop offset="0" stopColor="#5278C7" stopOpacity="1" />
+                      <Stop offset="1" stopColor="#233F78" stopOpacity="1" />
+                    </LinearGradient>
+                  </Defs>
 
+                  <Rect
+                    x="0"
+                    y="0"
+                    width="100%"
+                    height="50"
+                    rx="10"
+                    ry="10"
+                    fill="url(#btnGrad)"
+                  />
+                </Svg>
 
-              }
-            >
-              <Text style={styles.buttonText}>Get Started →</Text>
-            </TouchableOpacity>
-          </LinearGradient>
+                <Text
+                  style={{
+                    position: "absolute",
+                    alignSelf: "center",
+                    top: 13,
+                    color: "#fff",
+                    fontSize: 22,
+                    fontWeight: "600",
+                  }}
+                >
+                  Get Started →
+                </Text>
+              </TouchableOpacity>
 
-          <Image
-            source={require("../assets/images/startlogo.png")} 
-            style={styles.image}
-            resizeMode="contain"
-          />
-
-          <View style={tw`bg-tranparent w-full py-4 items-center`}>
-            <View style={tw`flex-row items-center justify-center mb-3`}>
               <Image
-                source={require("../assets/images/1.png")}
-                style={tw`w-[70px] h-[70px] rounded-full border-4 border-white`}
+                source={require("../assets/images/startlogo.png")}
+                style={styles.image}
+                resizeMode="contain"
               />
-              <Image
-                source={require("../assets/images/2.png")}
-                style={tw`w-[70px] h-[70px] rounded-full border-4 border-white -ml-4`}
-              />
-              <Image
-                source={require("../assets/images/3.png")}
-                style={tw`w-[70px] h-[70px] rounded-full border-4 border-white -ml-4`}
-              />
-              <Image
-                source={require("../assets/images/4.png")}
-                style={tw`w-[70px] h-[70px] rounded-full border-4 border-white -ml-4`}
-              />
+
+              <View style={tw`w-full py-4 items-center`}>
+                <View style={tw`flex-row items-center justify-center mb-3`}>
+                  <Image
+                    source={require("../assets/images/1.png")}
+                    style={tw`w-[70px] h-[70px] rounded-full border-4 border-white`}
+                  />
+                  <Image
+                    source={require("../assets/images/2.png")}
+                    style={tw`w-[70px] h-[70px] rounded-full border-4 border-white -ml-4`}
+                  />
+                  <Image
+                    source={require("../assets/images/3.png")}
+                    style={tw`w-[70px] h-[70px] rounded-full border-4 border-white -ml-4`}
+                  />
+                  <Image
+                    source={require("../assets/images/4.png")}
+                    style={tw`w-[70px] h-[70px] rounded-full border-4 border-white -ml-4`}
+                  />
+                </View>
+
+                <Text style={tw`text-[20px] font-semibold text-gray-700`}>
+                  20 Lakh+ Businesses <Text style={tw`text-red-500`}>❤️</Text> us.
+                </Text>
+              </View>
+
             </View>
 
-            <Text style={tw`text-[20px] font-semibold text-gray-700`}>
-              20 Lakh+ Businesses <Text style={tw`text-red-500`}>❤️</Text> us.
-            </Text>
-          </View>
-        </LinearGradient>
-      </LinearGradient>
+            <LoginSheet
+              isloginpopopen={isloginpopopen}
+              setIsloginpopopen={setIsloginpopopen}
+              setIsotppopopen={setIsotppopopen}
+              mobnum={mobnum}
+              setMobnum={setMobnum}
+              navigation={navigation}
+            />
 
-      <LoginSheet 
-        isloginpopopen={isloginpopopen}
-        setIsloginpopopen={setIsloginpopopen} 
-         setIsotppopopen={setIsotppopopen} 
-        mobnum ={mobnum}
-        setMobnum ={setMobnum}
-         navigation={navigation}
-      />
-      <OtpSheet 
-      
-        isotppopopen={isotppopopen}
-        setIsotppopopen={setIsotppopopen} 
-        mobnum ={mobnum}
-        setMobnum ={setMobnum}
-        navigation={navigation}
-      />
-    </LinearGradient>
+            <OtpSheet
+              isotppopopen={isotppopopen}
+              setIsotppopopen={setIsotppopopen}
+              mobnum={mobnum}
+              setMobnum={setMobnum}
+              navigation={navigation}
+            />
+          </View>
+
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 };
 
@@ -128,27 +170,36 @@ export default GetStartedScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
   },
+
   card: {
     width: width * 0.9,
-    height: height * 0.88,
-    backgroundColor: "#fff",
+    minHeight: height * 0.85,
+    backgroundColor: "transparent",
     borderRadius: 30,
     paddingVertical: 30,
     paddingHorizontal: 25,
     alignItems: "center",
-    justifyContent: "space-between", 
-
+    justifyContent: "space-between",
   },
+
+  logo: {
+    color: "#233F78",
+    fontSize: 26,
+    fontFamily: "Poppins-SemiBold",
+    fontWeight: "600",
+  },
+
   title: {
     fontSize: 30,
     fontWeight: "bold",
     textAlign: "center",
     marginTop: 10,
-    color:"#232323",
+    color: "#232323",
   },
+
   subtitle: {
     fontSize: 14,
     textAlign: "center",
@@ -156,21 +207,26 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingHorizontal: 10,
   },
+
   button: {
     paddingVertical: 12,
     paddingHorizontal: 35,
     borderRadius: 10,
     marginTop: 15,
+    overflow: "hidden",
+    alignItems: "center",
   },
+
   buttonText: {
     color: "#fff",
-    fontWeight: "600",
+    fontWeight: "400",
     fontSize: 25,
     textAlign: "center",
+    lineHeight: 30,
   },
+
   image: {
-    width: width * 1,
-    height: height * 0.35,
-    marginTop: 10,
+    width: width * 0.9,
+    height: height * 0.32,
   },
 });

@@ -6,12 +6,11 @@ const Stack = createNativeStackNavigator();
 
 export default function AuthNavigator() {
   return (
-    <NavigationContainer>
-
+   
 <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="login" component={GetStartedScreen} />
+      <Stack.Screen name="GetStarted" component={GetStartedScreen} />
     </Stack.Navigator>
-    </NavigationContainer>
+   
     
   );
 }

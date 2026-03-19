@@ -20,10 +20,10 @@ import { useNavigation } from "@react-navigation/native";
 
 const HomeScreen = ({navigation}) => {
   return (
-    <SafeAreaView style={styles.safe} edges={["top"]}>
-      <ScrollView
+    <SafeAreaView style={styles.safe} edges={["none"]}>
+      <ScrollView 
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ paddingBottom: 50 }}
       >
         <View style={styles.container}>
 
@@ -66,14 +66,14 @@ const HomeScreen = ({navigation}) => {
          
 
           <View style={styles.gridCard}>
-            <GridItem link="CreateInvoice" icon="document-text-outline" label="Invoice" />
-            <GridItem link="CreateInvoice" icon="cart-outline" label="Purchase" />
-            <GridItem link="CreateInvoice" icon="clipboard-outline" label="Quotation" />
-            <GridItem link="CreateInvoice" icon="car-outline" label="Delivery\nChallan" />
-            <GridItem link="CreateInvoice" icon="arrow-undo-outline" label="Credit Note" />
-            <GridItem link="CreateInvoice" icon="cube-outline" label="Purchase Order" />
-            <GridItem link="CreateInvoice"icon="wallet-outline" label="Expenses" />
-            <GridItem link="CreateInvoice" icon="calculator-outline" label="Pro Forma\nInvoice" />
+            <GridItem navigation={navigation} link="CreateInvoice" icon="document-text-outline" label="Invoice" />
+            <GridItem navigation={navigation} link="CreateInvoice" icon="cart-outline" label="Purchase" />
+            <GridItem navigation={navigation} link="CreateInvoice" icon="clipboard-outline" label="Quotation" />
+            <GridItem navigation={navigation} link="CreateInvoice" icon="car-outline" label="Delivery\nChallan" />
+            <GridItem navigation={navigation} link="CreateInvoice" icon="arrow-undo-outline" label="Credit Note" />
+            <GridItem navigation={navigation} link="CreateInvoice" icon="cube-outline" label="Purchase Order" />
+            <GridItem navigation={navigation} link="CreateInvoice"icon="wallet-outline" label="Expenses" />
+            <GridItem navigation={navigation} link="CreateInvoice" icon="calculator-outline" label="Pro Forma\nInvoice" />
           </View>
 
           {/* QUICK ACCESS */}
@@ -87,14 +87,14 @@ const HomeScreen = ({navigation}) => {
           </View>
 
           <View style={styles.gridCard}>
-            <GridItem link="CreateInvoice"  icon="document-outline" label="E-way Bill" />
-            <GridItem  link="CreateInvoice" icon="receipt-outline" label="E-Invoice" />
-            <GridItem  link="CreateInvoice" icon="time-outline" label="Payments\nTimeline" />
-            <GridItem link="CreateInvoice"  icon="stats-chart-outline" label="Reports" />
-            <GridItem  link="CreateInvoice" icon="trending-up-outline" label="Insights" />
-            <GridItem  link="CreateInvoice" icon="gift-outline" label="Refer & Get\n₹1000" />
-            <GridItem  link="CreateInvoice" icon="heart-outline" label="Invoice\nTemplates" />
-            <GridItem link="CreateInvoice"  icon="settings-outline" label="Document\nSettings" />
+            <GridItem navigation={navigation} link="CreateInvoice"  icon="document-outline" label="E-way Bill" />
+            <GridItem navigation={navigation}  link="CreateInvoice" icon="receipt-outline" label="E-Invoice" />
+            <GridItem navigation={navigation} link="CreateInvoice" icon="time-outline" label="Payments\nTimeline" />
+            <GridItem navigation={navigation} link="CreateInvoice"  icon="stats-chart-outline" label="Reports" />
+            <GridItem navigation={navigation} link="CreateInvoice" icon="trending-up-outline" label="Insights" />
+            <GridItem  navigation={navigation} link="CreateInvoice" icon="gift-outline" label="Refer & Get\n₹1000" />
+            <GridItem  navigation={navigation} link="CreateInvoice" icon="heart-outline" label="Invoice\nTemplates" />
+            <GridItem navigation={navigation}link="CreateInvoice"  icon="settings-outline" label="Document\nSettings" />
           </View>
 
         </View>
@@ -103,8 +103,8 @@ const HomeScreen = ({navigation}) => {
   );
 };
 
-const GridItem = ({ icon, label,link }) => {
-  const navigation = useNavigation()
+const GridItem = ({ icon, label,link,navigation }) => {
+  
   return(
  <TouchableOpacity onPress={()=>{
     navigation.navigate(link)
@@ -126,7 +126,8 @@ const styles = StyleSheet.create({
 
   container: {
     paddingHorizontal: 16,
-    paddingTop: 15,
+    paddingTop: 10,
+    height:"auto"
   },
 
  

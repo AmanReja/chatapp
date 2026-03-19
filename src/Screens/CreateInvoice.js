@@ -22,8 +22,18 @@ import BottomSheet, {
 } from "@gorhom/bottom-sheet";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
+import { useNavigation } from "@react-navigation/native";
+import { useCreateInvoiceForm } from "../Contexts/CreateInvoiceFormContext";
 
 const CreateInvoice = () => {
+
+  const { form,
+        setForm,
+        payment,
+        setPayment,
+       
+        postinvoice} =useCreateInvoiceForm()
+  const navigation =useNavigation()
   const [exportInvoice, setExportInvoice] = useState(false);
   const [invoiceNo, setInvoiceNo] = useState("INV-2");
   const [date, setDate] = useState("02-03-2026");
@@ -131,7 +141,7 @@ const CreateInvoice = () => {
 
   return (
     <View style={{ flex: 1 }}>
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={["none"]}>
         <ScrollView showsVerticalScrollIndicator={false}>
           
           {/* Invoice Card */}
@@ -173,7 +183,7 @@ const CreateInvoice = () => {
               />
             </View>
 
-            <TouchableOpacity style={styles.selectBox}>
+            <TouchableOpacity onPress={()=>{navigation.navigate("SelectCustomer")}} style={styles.selectBox}>
               <Ionicons name="add-circle" size={20} color="#4F46E5" />
               <Text style={styles.selectText}>Select Customer</Text>
             </TouchableOpacity>
