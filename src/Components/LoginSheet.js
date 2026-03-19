@@ -1,107 +1,179 @@
-import React, { useRef, useState, useMemo, useCallback, useEffect } from "react";
+import React, {
+  useRef,
+  useState,
+  useMemo,
+  useCallback,
+  useEffect,
+} from "react";
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  Dimensions,
   Keyboard,
-  Platform
+  Animated,
+  Pressable,
 } from "react-native";
-import {
-  LoaderKitView,
-} from 'react-native-loader-kit';
-
+import { LoaderKitView } from "react-native-loader-kit";
 import { useDispatch } from "react-redux";
-import { send_otp } from "../Redux/action";
-import tw from "twrnc";
 
 import {
   BottomSheetModal,
   BottomSheetView,
   BottomSheetBackdrop,
   BottomSheetTextInput,
-  BottomSheetScrollView
+  BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 
-const { width, height } = Dimensions.get("window");
+// ─── Palette ────────────────────────────────────────────────────────────────
+const C = {
+  green: "#22C55E",
+  greenDark: "#16A34A",
+  greenGlow: "rgba(34,197,94,0.18)",
+  black: "#0A0A0A",
+  surface: "#FFFFFF",
+  surfaceAlt: "#F7F8FA",
+  border: "#E8EAF0",
+  borderFocus: "#22C55E",
+  textPrimary: "#0A0A0A",
+  textSecondary: "#6B7280",
+  textMuted: "#9CA3AF",
+  disabled: "#D1D5DB",
+  disabledText: "#9CA3AF",
+  shadow: "rgba(0,0,0,0.08)",
+};
 
-const LoginSheet = ({ isloginpopopen, setIsloginpopopen,setIsotppopopen, mobnum,setMobnum }) => {
+// ─── Animated Input ──────────────────────────────────────────────────────────
+const FloatingInput = ({ label, value, onChangeText, secureTextEntry, keyboardType }) => {
+  const [focused, setFocused] = useState(false);
+  const borderAnim = useRef(new Animated.Value(0)).current;
+  const labelAnim = useRef(new Animated.Value(value ? 1 : 0)).current;
+
+  const handleFocus = () => {
+    setFocused(true);
+    Animated.parallel([
+      Animated.timing(borderAnim, { toValue: 1, duration: 200, useNativeDriver: false }),
+      Animated.timing(labelAnim, { toValue: 1, duration: 180, useNativeDriver: false }),
+    ]).start();
+  };
+
+  const handleBlur = () => {
+    setFocused(false);
+    Animated.timing(borderAnim, { toValue: 0, duration: 200, useNativeDriver: false }).start();
+    if (!value) {
+      Animated.timing(labelAnim, { toValue: 0, duration: 180, useNativeDriver: false }).start();
+    }
+  };
+
+  const borderColor = borderAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [C.border, C.borderFocus],
+  });
+
+  const labelTop = labelAnim.interpolate({ inputRange: [0, 1], outputRange: [14, -9] });
+  const labelSize = labelAnim.interpolate({ inputRange: [0, 1], outputRange: [15, 11] });
+  const labelColor = labelAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [C.textMuted, C.green],
+  });
+  const labelBg = focused || value ? C.surface : "transparent";
+
+  return (
+    <Animated.View style={[styles.inputWrap, { borderColor }]}>
+      <Animated.Text
+        style={[
+          styles.floatLabel,
+          { top: labelTop, fontSize: labelSize, color: labelColor, backgroundColor: labelBg },
+        ]}
+      >
+        {label}
+      </Animated.Text>
+      <BottomSheetTextInput
+        value={value}
+        onChangeText={onChangeText}
+        secureTextEntry={secureTextEntry}
+        keyboardType={keyboardType}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        style={styles.inputField}
+        selectionColor={C.green}
+        placeholderTextColor="transparent"
+        placeholder=" "
+        autoCapitalize="none"
+      />
+    </Animated.View>
+  );
+};
+
+// ─── Login Button ────────────────────────────────────────────────────────────
+const LoginButton = ({ onPress, disabled, loading }) => {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const handlePressIn = () =>
+    Animated.spring(scale, { toValue: 0.97, useNativeDriver: true, speed: 30 }).start();
+  const handlePressOut = () =>
+    Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 30 }).start();
+
+  return (
+    <Pressable
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      onPress={onPress}
+      disabled={disabled}
+    >
+      <Animated.View
+        style={[
+          styles.button,
+          { transform: [{ scale }] },
+          disabled ? styles.buttonDisabled : styles.buttonActive,
+        ]}
+      >
+        {loading ? (
+          <LoaderKitView style={{ width: 26, height: 26 }} name="BallClipRotate" color="#fff" />
+        ) : (
+          <Text style={[styles.buttonText, disabled && { color: C.disabledText }]}>
+            Continue
+          </Text>
+        )}
+      </Animated.View>
+    </Pressable>
+  );
+};
+
+// ─── Main Component ──────────────────────────────────────────────────────────
+const LoginSheet = ({ isloginpopopen, setIsloginpopopen,issignuppopopen, setIssignuppopopen, navigation }) => {
   const dispatch = useDispatch();
   const bottomSheetRef = useRef(null);
   const scrollViewRef = useRef(null);
 
-  
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const [load,setLoad] =useState(false);
+  const [load, setLoad] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
+  const snapPoints = useMemo(() => ["55%"], []);
 
-
-  // Snap points - dynamic based on keyboard
-  const snapPoints = useMemo(() => {
-    if (Platform.OS === 'ios') {
-      return keyboardVisible ? ['75%'] : ['45%'];
-    }
-    // Android handles differently
-    return ['45%'];
-  }, [keyboardVisible]);
-
-  // Listen to keyboard events
   useEffect(() => {
-    const keyboardWillShow = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      (e) => {
-        setKeyboardVisible(true);
-        setKeyboardHeight(e.endCoordinates.height);
-        
-        // Scroll to input after keyboard shows
-        setTimeout(() => {
-          scrollViewRef.current?.scrollTo({
-            y: 150,
-            animated: true
-          });
-        }, 100);
-      }
-    );
-    
-    const keyboardWillHide = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
-      () => {
-        setKeyboardVisible(false);
-        setKeyboardHeight(0);
-      }
-    );
-
-    return () => {
-      keyboardWillShow.remove();
-      keyboardWillHide.remove();
-    };
+    const show = Keyboard.addListener("keyboardDidShow", () => {});
+    const hide = Keyboard.addListener("keyboardDidHide", () => {});
+    return () => { show.remove(); hide.remove(); };
   }, []);
 
-  // Open/close sheet based on prop
   useEffect(() => {
-    if (isloginpopopen) {
-      bottomSheetRef.current?.present();
-    } else {
-      bottomSheetRef.current?.dismiss();
-    }
+    if (isloginpopopen) bottomSheetRef.current?.present();
+    else bottomSheetRef.current?.dismiss();
   }, [isloginpopopen]);
 
   const handleSheetChanges = useCallback((index) => {
-    if (index === -1) {
-      setIsloginpopopen(false);
-    }
-  }, []);
+    if (index === -1) { Keyboard.dismiss(); setIsloginpopopen(false); }
+  }, [setIsloginpopopen]);
 
-  const handelOtpsend = () => {
-    try {
-      dispatch(send_otp(mobnum,setLoad,setIsloginpopopen,setIsotppopopen));
-
-      
-    } catch (error) {
-      console.log(error);
-    }
+  const handleLogin = () => {
+    setLoad(true);
+    Keyboard.dismiss();
+    setTimeout(() => {
+      setLoad(false);
+      navigation.replace("ChatWindow");
+    }, 1500);
   };
 
   const renderBackdrop = useCallback(
@@ -110,109 +182,85 @@ const LoginSheet = ({ isloginpopopen, setIsloginpopopen,setIsotppopopen, mobnum,
         {...props}
         disappearsOnIndex={-1}
         appearsOnIndex={0}
-        opacity={0.4}
+        opacity={0.5}
+        onPress={() => Keyboard.dismiss()}
       />
     ),
     []
   );
-
-  // Focus input when sheet opens
-  useEffect(() => {
-    if (isloginpopopen) {
-      // Small delay to ensure sheet is open
-      setTimeout(() => {
-        scrollViewRef.current?.scrollTo({
-          y: 0,
-          animated: false
-        });
-      }, 300);
-    }
-  }, [isloginpopopen]);
 
   return (
     <BottomSheetModal
       ref={bottomSheetRef}
       index={0}
       snapPoints={snapPoints}
-      enablePanDownToClose={!keyboardVisible}
+      enablePanDownToClose={true}
       onChange={handleSheetChanges}
       backdropComponent={renderBackdrop}
-      keyboardBehavior={Platform.OS === 'ios' ? 'interactive' : 'extend'}
-      android_keyboardInputMode="adjustResize"
-      backgroundStyle={{ backgroundColor: "transparent" }}
-      handleIndicatorStyle={{ display: "none" }}
-      // Add top inset to avoid status bar
-      topInset={Platform.OS === 'ios' ? 44 : 0}
+      keyboardBehavior="interactive"
+      keyboardBlurBehavior="restore"
+      backgroundStyle={styles.sheetBg}
+      handleComponent={() => (
+        <View style={styles.handleWrap}>
+          <View style={styles.handle} />
+        </View>
+      )}
     >
-      <BottomSheetView 
-        style={[
-          tw`bg-white rounded-tr-[25px] rounded-tl-[25px]`,
-          { flex: 1 }
-        ]}
-      >
-        <BottomSheetScrollView 
+      <BottomSheetView style={styles.sheetView}>
+        <BottomSheetScrollView
           ref={scrollViewRef}
-          contentContainerStyle={tw`p-[20px] pb-[${keyboardVisible ? 200 : 80}px]`}
+          contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          scrollEnabled={true}
-          bounces={false}
         >
-          <Text style={styles.brand}>Ledger Book 🇮🇳</Text>
-          <Text style={styles.welcome}>Welcome 🙏</Text>
-          <Text style={styles.subText}>Enter your phone number</Text>
-
-          <View
-            style={[
-              styles.inputContainer,
-              { borderColor: mobnum.length > 0 ? "#5b48eb" : "#d6d6d6" }
-            ]}
-          >
-            <Text style={styles.countryCode}>+91</Text>
-            <BottomSheetTextInput
-              value={mobnum}
-              onChangeText={setMobnum}
-              placeholder="Phone number"
-              keyboardType="phone-pad"
-              style={styles.phoneInput}
-              maxLength={10}
-              // Auto focus when sheet opens
-              autoFocus={isloginpopopen}
-              // Return key type
-              returnKeyType="done"
-            />
+          {/* Header */}
+          <View style={styles.header}>
+            <View style={styles.iconBadge}>
+              <Text style={styles.iconEmoji}>💬</Text>
+            </View>
+            <Text style={styles.title}>Welcome back</Text>
+            <Text style={styles.subtitle}>Sign in to pick up where you left off</Text>
           </View>
 
+          {/* Divider */}
+          <View style={styles.divider} />
+
+          {/* Inputs */}
+          <View style={styles.form}>
+            <FloatingInput
+              label="Email address"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+            />
+            <FloatingInput
+              label="Password"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+            />
+
+            {/* Forgot */}
+            <TouchableOpacity style={styles.forgotRow}>
+              <Text style={styles.forgotText}>Forgot password?</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* CTA */}
+          <LoginButton
+            onPress={handleLogin}
+            disabled={!email || !password}
+            loading={load}
+          />
+
+          {/* Footer */}
           <TouchableOpacity
-            style={[
-              styles.continueButton,
-              { backgroundColor: mobnum.length < 10 ? "#E0E0E0" : "#5353df" }
-            ]}
-            onPress={handelOtpsend}
-            disabled={mobnum.length < 10}
-            activeOpacity={0.8}
+            style={styles.footerRow}
+            onPress={() => {setIsloginpopopen(false); setIssignuppopopen(true);}}
           >
-            <Text style={styles.continueText}>
-              {load?<LoaderKitView
-  style={{ width: 50, height: 50 }}
-  name={'BallClipRotate'}
-  animationSpeedMultiplier={1.0} // speed up/slow down animation, default: 1.0, larger is faster
-  color={'white'} // Optional: color can be: 'red', 'green',... or '#ddd', '#ffffff',...
-/>:"Continue"}
-            </Text>
+            <Text style={styles.footerText}>New here? </Text>
+            <Text style={styles.footerLink}>Create an account</Text>
           </TouchableOpacity>
-
-          <Text style={styles.terms}>
-            By continuing you agree to our{" "}
-            <Text style={{ color: "#2962FF" }}>Terms & Policy</Text>
-          </Text>
-
-          <Text style={styles.footer}>Made with ❤️ from Bharat</Text>
-          
-          {/* Extra bottom padding for keyboard */}
-          {keyboardVisible && Platform.OS === 'android' && (
-            <View style={{ height: keyboardHeight * 0.5 }} />
-          )}
         </BottomSheetScrollView>
       </BottomSheetView>
     </BottomSheetModal>
@@ -221,59 +269,161 @@ const LoginSheet = ({ isloginpopopen, setIsloginpopopen,setIsotppopopen, mobnum,
 
 export default LoginSheet;
 
+// ─── Styles ──────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  brand: {
-    fontSize: 26,
-    fontWeight: "bold",
-    marginBottom: 15,
+  // Sheet
+  sheetBg: {
+    backgroundColor: C.surface,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    shadowColor: C.black,
+    shadowOffset: { width: 0, height: -6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 20,
+    elevation: 20,
   },
-  welcome: {
-    fontSize: 22,
-    fontWeight: "600",
-    marginBottom: 10,
-  },
-  subText: {
-    fontSize: 15,
-    color: "#666",
-    marginBottom: 20,
-  },
-  inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderBottomWidth: 1,
-    paddingBottom: 10,
-    marginBottom: 25,
-  },
-  countryCode: {
-    fontSize: 22,
-    fontWeight: "600",
-    marginRight: 10,
-  },
-  phoneInput: {
+  sheetView: {
     flex: 1,
-    fontSize: 18,
-    paddingVertical: 8,
+    backgroundColor: C.surface,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
   },
-  continueButton: {
-    paddingVertical: 15,
-    borderRadius: 15,
+  scrollContent: {
+    paddingHorizontal: 24,
+    paddingTop: 8,
+    paddingBottom: 36,
+  },
+
+  // Handle
+  handleWrap: {
     alignItems: "center",
+    paddingTop: 12,
+    paddingBottom: 4,
+  },
+  handle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: C.border,
+  },
+
+  // Header
+  header: {
+    alignItems: "center",
+    paddingTop: 12,
+    paddingBottom: 20,
+  },
+  iconBadge: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: C.greenGlow,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
+  },
+  iconEmoji: {
+    fontSize: 24,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: C.textPrimary,
+    letterSpacing: -0.5,
+    marginBottom: 6,
+  },
+  subtitle: {
+    fontSize: 13.5,
+    color: C.textSecondary,
+    textAlign: "center",
+    lineHeight: 19,
+    maxWidth: 240,
+  },
+
+  // Divider
+  divider: {
+    height: 1,
+    backgroundColor: C.border,
+    marginBottom: 24,
+  },
+
+  // Form
+  form: {
     marginBottom: 20,
   },
-  continueText: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#fcfcfd",
+  inputWrap: {
+    borderWidth: 1.5,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    marginBottom: 14,
+    height: 54,
+    justifyContent: "center",
+    backgroundColor: C.surface,
+    position: "relative",
   },
-  terms: {
-    fontSize: 13,
-    textAlign: "center",
-    color: "#666",
-    marginBottom: 10,
-  },
-  footer: {
-    fontSize: 14,
-    textAlign: "center",
+  floatLabel: {
+    position: "absolute",
+    left: 13,
+    paddingHorizontal: 3,
     fontWeight: "500",
+    zIndex: 10,
+  },
+  inputField: {
+    fontSize: 15,
+    color: C.textPrimary,
+    height: 52,
+    paddingTop: 8,
+  },
+  forgotRow: {
+    alignSelf: "flex-end",
+    marginTop: 2,
+  },
+  forgotText: {
+    fontSize: 13,
+    color: C.green,
+    fontWeight: "600",
+  },
+
+  // Button
+  button: {
+    height: 52,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonActive: {
+    backgroundColor: C.green,
+    shadowColor: C.green,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  buttonDisabled: {
+    backgroundColor: C.surfaceAlt,
+    borderWidth: 1.5,
+    borderColor: C.border,
+  },
+  buttonText: {
+    color: C.surface,
+    fontSize: 15.5,
+    fontWeight: "700",
+    letterSpacing: 0.2,
+  },
+
+  // Footer
+  footerRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginTop: 20,
+  },
+  footerText: {
+    fontSize: 13.5,
+    color: C.textSecondary,
+  },
+  footerLink: {
+    fontSize: 13.5,
+    color: C.green,
+    fontWeight: "700",
   },
 });

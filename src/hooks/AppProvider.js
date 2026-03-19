@@ -1,18 +1,18 @@
 import React from "react";
 import { Provider } from "react-redux";
-import { CompanyProvider } from "../Contexts/Company";
-import { CreateInvoiceFormProvider } from "../Contexts/CreateInvoiceFormContext";
+
 import store from "../Redux/store";
+import { SettingsProvider } from "../Contexts/Settings";
 
 const AppProvider = ({ children }) => {
     return (
         <Provider store={store}>
-            <CompanyProvider>
-                <CreateInvoiceFormProvider>
+            <SettingsProvider>
+            
                     {children}
-                </CreateInvoiceFormProvider>
+                
 
-            </CompanyProvider>
+            </SettingsProvider>
         </Provider>
     );
 };
