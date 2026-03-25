@@ -27,6 +27,7 @@ import {
   BottomSheetTextInput,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
+import {signup ,login} from "../Redux/action"
 
 // ─── Palette (shared with LoginSheet) ───────────────────────────────────────
 const C = {
@@ -281,14 +282,22 @@ useEffect(() => {
   };
 
   const handleSignup = () => {
-    if (!validate()) return;
-    setLoad(true);
-    Keyboard.dismiss();
-    setTimeout(() => {
-      setLoad(false);
-      console.log("Signup:", { fullName, email, password, imageUrl });
-      navigation.replace("Main");
-    }, 1500);
+    
+    // if (!validate()) return;
+  
+    // Keyboard.dismiss();
+
+    const userData = { 
+      useremail: email,
+      userpass: password,
+      fullname: fullName,
+      userimage: imageUrl,
+      userimageid: `img_${Date.now()}`
+     };
+     dispatch(signup(userData, navigation,setLoad,setIssignuppopopen))
+    
+
+
   };
 
   const isReady = fullName && email && password;

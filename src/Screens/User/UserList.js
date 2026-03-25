@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useMemo } from "react";
+import React, { useState, useRef, useCallback, useMemo, useEffect } from "react";
 import {
   View,
   Text,
@@ -10,203 +10,99 @@ import {
   Image,
   StatusBar,
   SectionList,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSettings } from "../../Contexts/Settings";
 import ProfileMenu from "./../../Components/ProfileMenu";
+import { getUsers,loggedinUser } from "../../Redux/action";
+import { useDispatch, useSelector } from "react-redux";
+import { connectSocket } from "../../hooks/useSocket";
 
 // ─── Theme Maps ───────────────────────────────────────────────────────────────
 const THEME = {
   dark: {
-    bg:           "#0B141A",
-    surface:      "#111B21",
-    card:         "#1F2C34",
-    border:       "#2A3942",
-    textPrimary:  "#E9EDEF",
-    textSecondary:"#8696A0",
-    textMuted:    "#667781",
-    inputBg:      "#1F2C34",
-    inputText:    "#E9EDEF",
-    iconColor:    "#8696A0",
-    tabActive:    "#25D366",
-    tabInactive:  "#8696A0",
-    divider:      "#1F2C34",
-    storyRing:    "#25D366",
-    unreadBg:     "#25D366",
-    unreadText:   "#111B21",
-    pinIcon:      "#8696A0",
-    muteIcon:     "#8696A0",
+    bg:            "#0B141A",
+    surface:       "#111B21",
+    card:          "#1F2C34",
+    border:        "#2A3942",
+    textPrimary:   "#E9EDEF",
+    textSecondary: "#8696A0",
+    textMuted:     "#667781",
+    inputBg:       "#1F2C34",
+    inputText:     "#E9EDEF",
+    iconColor:     "#8696A0",
+    tabActive:     "#25D366",
+    tabInactive:   "#8696A0",
+    divider:       "#1F2C34",
+    storyRing:     "#25D366",
+    unreadBg:      "#25D366",
+    unreadText:    "#111B21",
+    pinIcon:       "#8696A0",
+    muteIcon:      "#8696A0",
   },
   light: {
-    bg:           "#F0F2F5",
-    surface:      "#FFFFFF",
-    card:         "#FFFFFF",
-    border:       "#E9EDEF",
-    textPrimary:  "#111B21",
-    textSecondary:"#667781",
-    textMuted:    "#8696A0",
-    inputBg:      "#F0F2F5",
-    inputText:    "#111B21",
-    iconColor:    "#54656F",
-    tabActive:    "#00A884",
-    tabInactive:  "#8696A0",
-    divider:      "#F0F2F5",
-    storyRing:    "#00A884",
-    unreadBg:     "#25D366",
-    unreadText:   "#FFFFFF",
-    pinIcon:      "#8696A0",
-    muteIcon:     "#8696A0",
+    bg:            "#F0F2F5",
+    surface:       "#FFFFFF",
+    card:          "#FFFFFF",
+    border:        "#E9EDEF",
+    textPrimary:   "#111B21",
+    textSecondary: "#667781",
+    textMuted:     "#8696A0",
+    inputBg:       "#F0F2F5",
+    inputText:     "#111B21",
+    iconColor:     "#54656F",
+    tabActive:     "#00A884",
+    tabInactive:   "#8696A0",
+    divider:       "#F0F2F5",
+    storyRing:     "#00A884",
+    unreadBg:      "#25D366",
+    unreadText:    "#FFFFFF",
+    pinIcon:       "#8696A0",
+    muteIcon:      "#8696A0",
   },
 };
 
-const C = { green: "#25D366", greenDim: "rgba(37,211,102,0.15)" };
+const C = { green: "#25D366" };
 
-// ─── Static Data ──────────────────────────────────────────────────────────────
-const STATIC_USERS = [
-  {
-    id: "1",
-    name: "Alex Johnson",
-    lastMessage: "Did you see it? 🔥",
-    time: "9:41 AM",
-    unread: 3,
-    online: true,
-    hasStory: true,
-    pinned: true,
-    muted: false,
-    avatar: null,
-    initials: "AJ",
-    color: "#E53935",
-  },
-  {
-    id: "2",
-    name: "Priya Sharma",
-    lastMessage: "Rooftop party tonight! 🎉",
-    time: "9:30 AM",
-    unread: 1,
-    online: true,
-    hasStory: true,
-    pinned: true,
-    muted: false,
-    avatar: null,
-    initials: "PS",
-    color: "#8E24AA",
-  },
-  {
-    id: "3",
-    name: "Dev Squad 🚀",
-    lastMessage: "You: PR is up for review",
-    time: "Yesterday",
-    unread: 0,
-    online: false,
-    hasStory: false,
-    pinned: false,
-    muted: true,
-    isGroup: true,
-    avatar: null,
-    initials: "DS",
-    color: "#1565C0",
-  },
-  {
-    id: "4",
-    name: "Rahul Verma",
-    lastMessage: "Sure, sounds good 👍",
-    time: "Yesterday",
-    unread: 0,
-    online: false,
-    hasStory: false,
-    pinned: false,
-    muted: false,
-    avatar: null,
-    initials: "RV",
-    color: "#2E7D32",
-  },
-  {
-    id: "5",
-    name: "Neha Kapoor",
-    lastMessage: "🎤 Voice message",
-    time: "Monday",
-    unread: 5,
-    online: true,
-    hasStory: true,
-    pinned: false,
-    muted: false,
-    avatar: null,
-    initials: "NK",
-    color: "#F57C00",
-  },
-  {
-    id: "6",
-    name: "Design Team",
-    lastMessage: "Ananya: Updated the Figma file",
-    time: "Monday",
-    unread: 12,
-    online: false,
-    hasStory: false,
-    pinned: false,
-    muted: true,
-    isGroup: true,
-    avatar: null,
-    initials: "DT",
-    color: "#00838F",
-  },
-  {
-    id: "7",
-    name: "Arjun Mehta",
-    lastMessage: "📷 Photo",
-    time: "Sunday",
-    unread: 0,
-    online: false,
-    hasStory: true,
-    pinned: false,
-    muted: false,
-    avatar: null,
-    initials: "AM",
-    color: "#AD1457",
-  },
-  {
-    id: "8",
-    name: "Kavya Reddy",
-    lastMessage: "Haha okay 😂",
-    time: "Sunday",
-    unread: 0,
-    online: true,
-    hasStory: false,
-    pinned: false,
-    muted: false,
-    avatar: null,
-    initials: "KR",
-    color: "#558B2F",
-  },
-  {
-    id: "9",
-    name: "Family Group ❤️",
-    lastMessage: "Dad: Safe travels everyone!",
-    time: "Saturday",
-    unread: 0,
-    online: false,
-    hasStory: false,
-    pinned: false,
-    muted: true,
-    isGroup: true,
-    avatar: null,
-    initials: "FG",
-    color: "#E64A19",
-  },
-  {
-    id: "10",
-    name: "Siddharth Roy",
-    lastMessage: "Let's catch up soon",
-    time: "Saturday",
-    unread: 0,
-    online: false,
-    hasStory: false,
-    pinned: false,
-    muted: false,
-    avatar: null,
-    initials: "SR",
-    color: "#37474F",
-  },
+// ─── Avatar helpers ───────────────────────────────────────────────────────────
+const AVATAR_COLORS = [
+  "#E53935", "#8E24AA", "#1565C0", "#2E7D32",
+  "#F57C00", "#00838F", "#AD1457", "#558B2F",
+  "#E64A19", "#37474F",
 ];
+
+const getAvatarColor = (name = "") => {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+};
+
+const getInitials = (name = "") => {
+  const parts = name.trim().split(" ");
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return name.slice(0, 2).toUpperCase();
+};
+
+// ─── Normalize API user → UI shape ───────────────────────────────────────────
+const normalizeUser = (apiUser) => ({
+  id:          String(apiUser.id),
+  name:        apiUser.fullname    ?? "Unknown",
+  lastMessage: apiUser.lastMessage ?? "",
+  time:        apiUser.updatedAt
+                 ? new Date(apiUser.updatedAt).toLocaleDateString("en-US", { weekday: "short" })
+                 : "",
+  unread:      apiUser.unread   ?? 0,
+  online:      apiUser.online   ?? false,
+  hasStory:    apiUser.hasStory ?? false,
+  pinned:      apiUser.pinned   ?? false,
+  muted:       apiUser.muted    ?? false,
+  isGroup:     false,
+  avatar:      apiUser.userimage ?? null,
+  email:       apiUser.useremail ?? "",
+  initials:    getInitials(apiUser.fullname ?? "?"),
+  color:       getAvatarColor(apiUser.fullname ?? ""),
+});
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
 const Avatar = ({ user, size = 50, theme, showStoryRing }) => {
@@ -217,17 +113,11 @@ const Avatar = ({ user, size = 50, theme, showStoryRing }) => {
 
   return (
     <View style={ringStyle}>
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: user.color,
-          alignItems: "center",
-          justifyContent: "center",
-          overflow: "hidden",
-        }}
-      >
+      <View style={{
+        width: size, height: size, borderRadius: size / 2,
+        backgroundColor: user.color, alignItems: "center",
+        justifyContent: "center", overflow: "hidden",
+      }}>
         {user.avatar ? (
           <Image source={{ uri: user.avatar }} style={{ width: size, height: size }} />
         ) : (
@@ -237,21 +127,14 @@ const Avatar = ({ user, size = 50, theme, showStoryRing }) => {
         )}
       </View>
 
-      {/* Online dot */}
       {user.online && !user.isGroup && (
-        <View
-          style={{
-            position: "absolute",
-            bottom: showStoryRing && user.hasStory ? 2 : 0,
-            right:  showStoryRing && user.hasStory ? 2 : 0,
-            width: 13,
-            height: 13,
-            borderRadius: 7,
-            backgroundColor: "#25D366",
-            borderWidth: 2,
-            borderColor: theme.surface,
-          }}
-        />
+        <View style={{
+          position: "absolute",
+          bottom: showStoryRing && user.hasStory ? 2 : 0,
+          right:  showStoryRing && user.hasStory ? 2 : 0,
+          width: 13, height: 13, borderRadius: 7,
+          backgroundColor: "#25D366", borderWidth: 2, borderColor: theme.surface,
+        }} />
       )}
     </View>
   );
@@ -260,6 +143,8 @@ const Avatar = ({ user, size = 50, theme, showStoryRing }) => {
 // ─── Story Row ────────────────────────────────────────────────────────────────
 const StoryRow = ({ users, theme }) => {
   const storyUsers = users.filter((u) => u.hasStory);
+  if (storyUsers.length === 0) return null;
+
   return (
     <View style={[story.wrap, { backgroundColor: theme.surface, borderBottomColor: theme.divider }]}>
       <FlatList
@@ -378,10 +263,8 @@ const ChatRow = ({ item, theme, onPress }) => {
         onPressOut={handlePressOut}
         activeOpacity={1}
       >
-        {/* Avatar */}
         <Avatar user={item} size={50} theme={theme} showStoryRing />
 
-        {/* Content */}
         <View style={row.content}>
           <View style={row.topRow}>
             <View style={row.nameWrap}>
@@ -391,7 +274,7 @@ const ChatRow = ({ item, theme, onPress }) => {
               </Text>
             </View>
             <Text style={[row.time, { color: item.unread > 0 ? theme.tabActive : theme.textMuted }]}>
-              {item.time}
+              {item.online ? "Online" : "Offline"}
             </Text>
           </View>
 
@@ -399,13 +282,11 @@ const ChatRow = ({ item, theme, onPress }) => {
             <View style={row.msgWrap}>
               {item.muted && <Text style={[row.muteIcon, { color: theme.muteIcon }]}>🔇 </Text>}
               <Text
-                style={[
-                  row.lastMsg,
-                  { color: item.unread > 0 ? theme.textSecondary : theme.textMuted },
-                ]}
+                style={[row.lastMsg, { color: item.unread > 0 ? theme.textSecondary : theme.textMuted }]}
                 numberOfLines={1}
               >
-                {item.lastMessage}
+                {/* show last message if exists, else fall back to email */}
+                {item.lastMessage || item.email}
               </Text>
             </View>
 
@@ -420,7 +301,6 @@ const ChatRow = ({ item, theme, onPress }) => {
         </View>
       </TouchableOpacity>
 
-      {/* Divider */}
       <View style={[row.divider, { backgroundColor: theme.divider, marginLeft: 82 }]} />
     </Animated.View>
   );
@@ -436,64 +316,128 @@ const SectionHeader = ({ title, theme }) => (
 // ─── Empty State ──────────────────────────────────────────────────────────────
 const EmptyState = ({ query, theme }) => (
   <View style={empty.wrap}>
-    <Text style={empty.emoji}>🔍</Text>
-    <Text style={[empty.title, { color: theme.textPrimary }]}>No results for "{query}"</Text>
-    <Text style={[empty.sub, { color: theme.textMuted }]}>Try a different name or message</Text>
+    <Text style={empty.emoji}>{query ? "🔍" : "💬"}</Text>
+    <Text style={[empty.title, { color: theme.textPrimary }]}>
+      {query ? `No results for "${query}"` : "No chats yet"}
+    </Text>
+    <Text style={[empty.sub, { color: theme.textMuted }]}>
+      {query ? "Try a different name or email" : "Start a new conversation"}
+    </Text>
   </View>
 );
 
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 const UserList = ({ navigation }) => {
-  const [isopen, setIsopen] = useState(false);
+  const [onlineUserIds, setOnlineUserIds] = useState([]);
+  const dispatch     = useDispatch();
   const { settings } = useSettings();
-  const theme = settings.isDarkMode ? THEME.dark : THEME.light;
+  const theme        = settings.isDarkMode ? THEME.dark : THEME.light;
 
+  const [isopen,      setIsopen]      = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab,   setActiveTab]   = useState("All");
 
-  // ── Filter logic ────────────────────────────────────────────────────────────
-  const filteredUsers = useMemo(() => {
-    let list = STATIC_USERS;
+  // ── Redux state ────────────────────────────────────────────────────────────
+  const rawUsers = useSelector((state) => state.users.users);
+  const loading  = useSelector((state) => state.users.loading);
+  const error    = useSelector((state) => state.users.error);
+  const currentUser = useSelector((state) => state.users.loggedUser);
 
-    // Tab filter
-    if (activeTab === "Unread")  list = list.filter((u) => u.unread > 0);
-    if (activeTab === "Groups")  list = list.filter((u) => u.isGroup);
+  // ── Fetch on mount ─────────────────────────────────────────────────────────
+  useEffect(() => {
+    dispatch(getUsers());
+    dispatch(loggedinUser());
+  }, [dispatch]);
+
+
+
+
+useEffect(() => {
+  if (!currentUser?.id) return;
+  connectSocket(currentUser.id, (ids) => setOnlineUserIds(ids));
+}, [currentUser?.id]);
+
+  // ── Normalize ──────────────────────────────────────────────────────────────
+ const normalizedUsers = useMemo(
+  () => (Array.isArray(rawUsers) ? rawUsers : []).map((u) => ({
+    ...normalizeUser(u),
+    online: onlineUserIds.includes(String(u.id))?true:false, // ✅ green dot
+  })),
+  [rawUsers, onlineUserIds]
+);
+console.log(normalizedUsers);
+
+
+  // ── Filter logic ───────────────────────────────────────────────────────────
+  const filteredUsers = useMemo(() => {
+    let list = normalizedUsers;
+
+    if (activeTab === "Unread")   list = list.filter((u) => u.unread > 0);
+    if (activeTab === "Groups")   list = list.filter((u) => u.isGroup);
     if (activeTab === "Archived") list = [];
 
-    // Search filter
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       list = list.filter(
         (u) =>
           u.name.toLowerCase().includes(q) ||
+          u.email.toLowerCase().includes(q) ||
           u.lastMessage.toLowerCase().includes(q)
       );
     }
 
     return list;
-  }, [activeTab, searchQuery]);
+  }, [activeTab, searchQuery, normalizedUsers]);
 
-  // ── Section data ────────────────────────────────────────────────────────────
+  // ── Section data ───────────────────────────────────────────────────────────
   const sections = useMemo(() => {
     const pinned = filteredUsers.filter((u) => u.pinned);
     const others = filteredUsers.filter((u) => !u.pinned);
-
     const result = [];
     if (pinned.length > 0) result.push({ title: "PINNED", data: pinned });
     if (others.length > 0) result.push({ title: pinned.length > 0 ? "ALL CHATS" : "", data: others });
-
     return result;
   }, [filteredUsers]);
 
   const totalUnread = useMemo(
-    () => STATIC_USERS.filter((u) => u.unread > 0).length,
-    []
+    () => normalizedUsers.filter((u) => u.unread > 0).length,
+    [normalizedUsers]
   );
 
-  const handleChatPress = useCallback(
-    (user) => navigation?.navigate("ChatWindow", { user }),
-    [navigation]
-  );
+ const handleChatPress = useCallback(
+  (user) => navigation?.navigate("ChatWindow", { user, receiverId: user.id }),
+  [navigation]
+);
+
+  // ── Loading screen ─────────────────────────────────────────────────────────
+  if (loading && normalizedUsers.length === 0) {
+    return (
+      <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]} edges={["top"]}>
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={theme.tabActive} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // ── Error screen ───────────────────────────────────────────────────────────
+  if (error && normalizedUsers.length === 0) {
+    return (
+      <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]} edges={["top"]}>
+        <View style={styles.center}>
+          <Text style={{ color: theme.textMuted, fontSize: 15, textAlign: "center", paddingHorizontal: 24 }}>
+            {error}
+          </Text>
+          <TouchableOpacity
+            style={[styles.retryBtn, { borderColor: theme.tabActive }]}
+            onPress={() => dispatch(getUsers())}
+          >
+            <Text style={{ color: theme.tabActive, fontWeight: "700" }}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]} edges={["top"]}>
@@ -512,10 +456,9 @@ const UserList = ({ navigation }) => {
           <TouchableOpacity style={styles.headerBtn}>
             <Text style={styles.headerBtnIcon}>✏️</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={()=>{setIsopen(true)}} style={styles.headerBtn}>
+          <TouchableOpacity onPress={() => setIsopen(true)} style={styles.headerBtn}>
             <Text style={styles.headerBtnIcon}>⋮</Text>
           </TouchableOpacity>
-          
         </View>
       </View>
 
@@ -532,13 +475,13 @@ const UserList = ({ navigation }) => {
         />
       )}
 
-      {/* ── Story Row ── */}
+      {/* ── Story Row (only shown when users have stories) ── */}
       {!searchQuery && activeTab === "All" && (
-        <StoryRow users={STATIC_USERS} theme={theme} />
+        <StoryRow users={normalizedUsers} theme={theme} />
       )}
 
       {/* ── List ── */}
-      {filteredUsers.length === 0 && searchQuery ? (
+      {filteredUsers.length === 0 ? (
         <EmptyState query={searchQuery} theme={theme} />
       ) : (
         <SectionList
@@ -548,14 +491,14 @@ const UserList = ({ navigation }) => {
             <ChatRow item={item} theme={theme} onPress={handleChatPress} />
           )}
           renderSectionHeader={({ section }) =>
-            section.title ? (
-              <SectionHeader title={section.title} theme={theme} />
-            ) : null
+            section.title ? <SectionHeader title={section.title} theme={theme} /> : null
           }
           style={{ backgroundColor: theme.bg }}
           contentContainerStyle={{ paddingBottom: 80 }}
           showsVerticalScrollIndicator={false}
           stickySectionHeadersEnabled
+          onRefresh={() => dispatch(getUsers())}
+          refreshing={!!loading}
         />
       )}
 
@@ -566,11 +509,8 @@ const UserList = ({ navigation }) => {
       >
         <Text style={fab.icon}>💬</Text>
       </TouchableOpacity>
-      <ProfileMenu
-      isopen={isopen}
-      setIsopen={setIsopen}
-      navigation={navigation}
-    />
+
+      <ProfileMenu isopen={isopen} setIsopen={setIsopen} navigation={navigation} />
     </SafeAreaView>
   );
 };
@@ -580,18 +520,22 @@ export default UserList;
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   safe:   { flex: 1 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  retryBtn: {
+    marginTop: 16,
+    borderWidth: 1.5,
+    borderRadius: 8,
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+  },
   header: {
-    flexDirection:  "row",
-    alignItems:     "center",
+    flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingVertical:   12,
+    paddingVertical: 12,
   },
-  headerTitle: {
-    fontSize:   24,
-    fontWeight: "800",
-    letterSpacing: -0.5,
-  },
+  headerTitle:   { fontSize: 24, fontWeight: "800", letterSpacing: -0.5 },
   headerActions: { flexDirection: "row", gap: 4 },
   headerBtn:     { padding: 8 },
   headerBtnIcon: { fontSize: 20 },
@@ -600,12 +544,12 @@ const styles = StyleSheet.create({
 const search = StyleSheet.create({
   wrap:  { paddingHorizontal: 12, paddingVertical: 8 },
   inner: {
-    flexDirection:  "row",
-    alignItems:     "center",
-    borderRadius:   12,
-    borderWidth:    1.5,
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 12,
+    borderWidth: 1.5,
     paddingHorizontal: 12,
-    paddingVertical:    8,
+    paddingVertical: 8,
     gap: 8,
   },
   icon:  { fontSize: 15 },
@@ -614,52 +558,38 @@ const search = StyleSheet.create({
 });
 
 const tab = StyleSheet.create({
-  wrap: {
-    borderBottomWidth: 1,
-  },
+  wrap: { borderBottomWidth: 1 },
   list: { paddingHorizontal: 8 },
   item: {
-    flexDirection:  "row",
-    alignItems:     "center",
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 14,
-    paddingVertical:    10,
+    paddingVertical: 10,
     gap: 6,
   },
   label:     { fontSize: 13.5 },
-  badge: {
-    borderRadius: 10,
-    paddingHorizontal: 6,
-    paddingVertical:   2,
-    minWidth: 20,
-    alignItems: "center",
-  },
+  badge:     { borderRadius: 10, paddingHorizontal: 6, paddingVertical: 2, minWidth: 20, alignItems: "center" },
   badgeText: { fontSize: 10, fontWeight: "700" },
 });
 
 const story = StyleSheet.create({
-  wrap: {
-    borderBottomWidth: 1,
-  },
+  wrap: { borderBottomWidth: 1 },
   list: { paddingHorizontal: 12, paddingVertical: 10, gap: 16 },
   item: { alignItems: "center", width: 64 },
   name: { fontSize: 11, marginTop: 5, textAlign: "center" },
   addBtn: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    borderWidth: 1.5,
-    alignItems:     "center",
-    justifyContent: "center",
+    width: 58, height: 58, borderRadius: 29,
+    borderWidth: 1.5, alignItems: "center", justifyContent: "center",
   },
   addIcon: { fontSize: 28, lineHeight: 32, fontWeight: "300" },
 });
 
 const row = StyleSheet.create({
   wrap: {
-    flexDirection:  "row",
-    alignItems:     "center",
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 12,
-    paddingVertical:   10,
+    paddingVertical: 10,
     gap: 12,
   },
   content:   { flex: 1 },
@@ -673,12 +603,8 @@ const row = StyleSheet.create({
   muteIcon:  { fontSize: 11 },
   lastMsg:   { fontSize: 13.5, flex: 1 },
   badge: {
-    minWidth: 20,
-    height:   20,
-    borderRadius: 10,
-    alignItems:     "center",
-    justifyContent: "center",
-    paddingHorizontal: 5,
+    minWidth: 20, height: 20, borderRadius: 10,
+    alignItems: "center", justifyContent: "center", paddingHorizontal: 5,
   },
   badgeText: { fontSize: 11, fontWeight: "700" },
   divider:   { height: 1 },
@@ -698,19 +624,16 @@ const empty = StyleSheet.create({
 
 const fab = StyleSheet.create({
   btn: {
-    position:       "absolute",
-    bottom:         24,
-    right:          20,
-    width:          58,
-    height:         58,
-    borderRadius:   29,
-    alignItems:     "center",
-    justifyContent: "center",
-    shadowColor:    "#000",
-    shadowOffset:   { width: 0, height: 4 },
-    shadowOpacity:  0.3,
-    shadowRadius:   8,
-    elevation:      8,
+    position: "absolute",
+    bottom: 24, right: 20,
+    width: 58, height: 58,
+    borderRadius: 29,
+    alignItems: "center", justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
   icon: { fontSize: 24 },
 });

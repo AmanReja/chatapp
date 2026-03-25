@@ -1,20 +1,12 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { addcompanyReducer} from "./reducer";
+import { authReducer, userReducer } from "./reducer";
 
 const store = configureStore({
   reducer: {
-
-    addcompany:addcompanyReducer,
-   
-    
-
-    
-   
+    // ✅ correct
+    auth: authReducer,
+    users: userReducer,
   },
 });
+
 export default store;
-
-
-
-
-

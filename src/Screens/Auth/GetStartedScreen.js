@@ -7,10 +7,12 @@ import {
   StatusBar,
   Dimensions,
   Animated,
+  Image
 } from "react-native";
 import LoginSheet from "../../Components/LoginSheet";
 import SignupSheet from "../../Components/SignupSheet";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ChatHero from "../../assets/images/chat.svg"
 
 const { width, height } = Dimensions.get("window");
 
@@ -293,9 +295,9 @@ const GetStartedScreen = ({ navigation }) => {
       <StatusBar barStyle="light-content" backgroundColor={C.bg} />
 
       {/* 3D Scene */}
-      <View style={styles.topContainer}>
-        <ChatScene />
-      </View>
+<View style={styles.topContainer}>
+  <ChatHero width={width * 0.85} height={height * 0.35} />
+</View>
 
       {/* Bottom Card */}
       <View style={styles.bottomContainer}>
@@ -437,7 +439,10 @@ const scene = StyleSheet.create({
     borderTopRightRadius: 6,
     borderBottomRightRadius: 6,
     backgroundColor: "#0F1C24",
-  },
+  },heroImage: {
+  width: width * 0.85,
+  height: height * 0.35,
+},
   phoneSideBottom: {
     position: "absolute",
     bottom: -5,

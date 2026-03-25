@@ -18,7 +18,7 @@ const AppNavigator = () => {
         animation: "slide_from_right",
       }}
     >
-      {/* Auth Flow */}
+      
       <Stack.Screen name="GetStarted" component={GetStartedScreen} />
       <Stack.Screen name="ChatBubble" component={ChatBubble} />
       <Stack.Screen name="ChatWindow" component={ChatWindow} />

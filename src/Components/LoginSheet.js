@@ -24,6 +24,7 @@ import {
   BottomSheetTextInput,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
+import { login } from "../Redux/action";
 
 import { useSettings } from "../Contexts/Settings";
 
@@ -172,12 +173,10 @@ const LoginSheet = ({ isloginpopopen, setIsloginpopopen,issignuppopopen, setIssi
   }, [setIsloginpopopen]);
 
   const handleLogin = () => {
-    setLoad(true);
-    Keyboard.dismiss();
-    setTimeout(() => {
-      setLoad(false);
-      navigation.replace("UserList");
-    }, 1500);
+  const userdata = { 
+    useremail: email,
+      userpass: password };
+      dispatch(login(userdata, navigation, setLoad, setIsloginpopopen));
   };
 
   const renderBackdrop = useCallback(
